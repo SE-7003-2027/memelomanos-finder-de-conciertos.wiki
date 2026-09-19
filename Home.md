@@ -18,7 +18,8 @@ eventos musicales.
 |---|---|
 | [Cómo empezar](Como-empezar) | Configurar PostgreSQL y correr el proyecto localmente |
 | [Guía de estilo](Guia-de-estilo) | Convenciones de código en Java |
-| [Investigación - Apps similares](Investigacion-Apps-similares) | Análisis de Songkick, Bandsintown, JamBase y otras |
+| [Investigación - Apps similares](Investigacion-Apps-similares) | Análisis de Songkick, Bandsintown, JamBase y otras | [Flujo de Git](Flujo-de-Git) | Comandos y convenciones del flujo de rama + PR del equipo |
+|
  
 ---
  
