@@ -1,6 +1,6 @@
 # Finder de Conciertos
  
-**Team 8 — memelomanos** · Ingeniería en Software, UNAM
+**Team 8  memelomanos** · Ingeniería en Software, UNAM
  
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
