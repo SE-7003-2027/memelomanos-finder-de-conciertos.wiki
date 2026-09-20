@@ -3,7 +3,7 @@
 Guía rápida para dejar el proyecto corriendo en tu máquina. El README
 tiene el detalle completo paso a paso (IntelliJ, terminal, Docker,
 caso especial si ya tienes un contenedor de Postgres de otra
-materia) — aquí va el resumen y los problemas comunes.
+materia), aquí va el resumen y los problemas comunes.
  
 ---
  
