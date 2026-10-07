@@ -62,5 +62,5 @@ Hibernate crea y ajusta las tablas al arrancar (`spring.jpa.hibernate.ddl-auto: 
 
 ## Limitaciones conocidas
 
-- El correo no tiene restricción de unicidad en la base de datos; la regla se valida solo en `UsuarioService`.
+- El correo es único en la base de datos (`@Column(unique = true)`) y además se valida en `UsuarioService`, que responde `409` si ya existe.
 - El usuario no tiene contraseña ni otro dato de autenticación.

@@ -29,16 +29,13 @@
 
 Estos puntos salen de leer el código; ninguno bloquea el desarrollo, pero conviene resolverlos.
 
-1. **Los datos de prueba se vuelven a insertar en cada arranque.** `DatosDePruebaConfig` y `UsuarioDatosDePruebaConfig` guardan registros siempre que la aplicación inicia, y la base conserva los datos entre reinicios (Hibernate usa `ddl-auto: update` y Docker Compose guarda un volumen). Resultado: conciertos y usuarios repetidos. Como ya existe `POST /conciertos`, una salida es borrar estas clases (el comentario de `DatosDePruebaConfig` ya lo sugiere); otra, insertar solo si la tabla está vacía.
-2. **El correo del usuario no es único a nivel de base de datos.** La unicidad solo se valida en `UsuarioService`. Con correos repetidos (por el punto 1), `GET /usuarios/perfil` puede fallar con `500`, porque la consulta por correo espera un solo resultado. Agregar una restricción de unicidad en la columna y manejar la violación ayudaría.
-3. **El contrato OpenAPI y los controllers se mantienen por separado.** El plugin de Maven genera interfaces y modelos a partir de `openapi.yml`, pero los controllers escritos a mano no los implementan (ver [Arquitectura](Arquitectura)). Si se cambia uno, hay que acordarse de cambiar el otro.
-4. **`GET /usuarios/perfil` no valida el formato del correo.** El contrato declara `format: email`, pero el código solo exige que el parámetro exista; un correo mal escrito responde `404`, no `400`.
+1. **El contrato OpenAPI y los controllers se mantienen por separado.** El plugin de Maven genera interfaces y modelos a partir de `openapi.yml`, pero los controllers escritos a mano no los implementan (ver [Arquitectura](Arquitectura)). Si se cambia uno, hay que acordarse de cambiar el otro.
+2. **`GET /usuarios/perfil` no valida el formato del correo.** El contrato declara `format: email`, pero el código solo exige que el parámetro exista; un correo mal escrito responde `404`, no `400`.
 
 ## Siguientes pasos sugeridos
 
 1. Crear el frontend (`frontend/` con Vue 3 + Vite) según el ADR-002.
-2. Resolver los problemas conocidos 1 y 2.
-3. Agregar la búsqueda por fecha.
-4. Escribir las primeras pruebas automatizadas. `spring-boot-starter-test` ya está en el `pom.xml`, así que se puede empezar con pruebas de los servicios y de los controllers.
-5. Diseñar la autenticación (ver las decisiones pendientes en [Decisiones de arquitectura](Decisiones-de-arquitectura)).
-6. Completar las secciones pendientes del PRD.
+2. Agregar la búsqueda por fecha.
+3. Escribir las primeras pruebas automatizadas. `spring-boot-starter-test` ya está en el `pom.xml`, así que se puede empezar con pruebas de los servicios y de los controllers.
+4. Diseñar la autenticación (ver las decisiones pendientes en [Decisiones de arquitectura](Decisiones-de-arquitectura)).
+5. Completar las secciones pendientes del PRD.
