@@ -1,75 +1,79 @@
 # Flujo de trabajo
 
-Cómo trabajamos en el repositorio. Esta página resume `CONTRIBUTING.md` y las convenciones que el equipo ya usa; si algo cambia, hay que actualizar los dos lugares.
+Guía práctica para llevar un cambio desde un issue hasta `main`. Las reglas oficiales (ramas, formato de commits, PRs, merge y revisión de código) están en [CONTRIBUTING.md](https://github.com/SE-7003-2027/memelomanos-finder-de-conciertos/blob/main/CONTRIBUTING.md); esta página no las repite, solo muestra cómo aplicarlas.
+
+## Paso a paso
+
+```bash
+# 1. Parte siempre de un main actualizado
+git checkout main
+git pull
+
+# 2. Crea una rama para tu issue
+git checkout -b 51-cliente-http
+
+# 3. Haz tus cambios y pruébalos (./mvnw test, npm run dev...)
+
+# 4. Agrega y haz commit
+git add archivo1 archivo2
+git commit -m "feat(frontend): cliente HTTP compartido" -m "Descripción de qué cambia y por qué."
+
+# 5. Sube tu rama
+git push -u origin 51-cliente-http
+```
+
+6. En GitHub, abre el Pull Request (base: `main` ← compare: tu rama) y llena la plantilla. En la descripción pon `Closes #51` para que el issue se cierre solo al hacer merge.
+7. Pide revisión a alguien del equipo y atiende sus comentarios con commits nuevos en la misma rama.
+8. Cuando esté aprobado, se mergea con **Squash and merge** y se borra la rama.
 
 ## Issues
 
-Antes de crear un issue, revisa que no exista uno parecido. Hay tres plantillas:
+Usa la plantilla que corresponda. GitHub les pone el prefijo y la etiqueta automáticamente.
 
 | Plantilla | Título | Etiqueta | Para qué |
 | --------- | ------ | -------- | -------- |
-| Bug report | `[BUG] ...` | `bug` | Algo que no funciona (con pasos para reproducirlo, comportamiento esperado y rama) |
+| Bug report | `[BUG] ...` | `bug` | Algo que no funciona, con pasos para reproducirlo |
 | Feature request | `[FEATURE] ...` | `enhancement` | Una funcionalidad nueva o una mejora |
 | Documentación | `[DOCS] ...` | `documentation` | Documentación desactualizada o faltante |
 
-## Ramas
-
-- Trabaja siempre en una rama propia, no directamente en `main`.
-- Los nombres que usa el equipo son cortos, en minúsculas y con guiones, por ejemplo `fix-favoritos-endpoint`, `lista-de-conciertos` o `alinear-api-con-contrato`.
-- Si creas la rama desde un issue, GitHub le pone el número al inicio (por ejemplo, `32-feature-...`), lo cual también es válido.
-
-## Commits
-
-Los commits recientes del equipo siguen el estilo de Conventional Commits: un prefijo que indica el tipo de cambio y una descripción corta.
-
-| Prefijo | Se usa para |
-| ------- | ----------- |
-| `feat:` | Una funcionalidad nueva |
-| `fix:` | Corregir un error |
-| `docs:` | Cambios solo de documentación |
-
-Ejemplos reales del historial: `feat: add /api/v1 prefix to all controllers`, `fix: return 201 Created on user registration`, `docs: add /api/v1 and Swagger UI to README`.
-
-Esta convención no está escrita en `CONTRIBUTING.md`; si el equipo quiere adoptarla oficialmente, conviene agregarla ahí.
-
-## Pull requests
-
-Antes de abrir un PR:
-
-- Deja la rama limpia: solo los commits necesarios, en un orden que ayude a entender los cambios.
-- Rebasa tu rama con `main`.
-- Verifica que las pruebas pasen y que la funcionalidad sea correcta; agrega pruebas que el revisor pueda replicar.
-- Enfoca el PR a un solo bug o feature; los cambios extra van en su propio commit u otro PR.
-- Llena la plantilla del PR (`.github/pull_request_template.md`): descripción, tipo de cambio, cambios realizados, cómo probar, checklist e issues relacionados (con `Closes #123` para cerrar el issue automáticamente).
-- Actualiza el README u otra documentación si hace falta.
-
-## Revisión de código
-
-Como revisor:
-
-- Verifica que el sistema funcione como lo describe quien abre el PR, que las pruebas existentes pasen y que la rama esté rebasada con `main`.
-- Responde rápido a los cambios nuevos para no bloquear a quien abrió el PR.
-- Si propones un cambio de algoritmo o diseño, incluye fuentes, pros y contras y un ejemplo.
-- Deja comentarios claros y accionables.
-
-Hay dos tipos de revisión:
-
-- **Request changes:** el PR no se puede mergear hasta resolver los cambios (rompe pruebas, rompe el sistema o no está rebasado con `main`).
-- **Comment:** el PR se puede mergear sin resolver lo propuesto (typos, estilo de código, documentación menor, ajustes mínimos de UI).
+Asigna el issue a quien lo va a hacer y ponlo en su milestone.
 
 ## Checklist al agregar o cambiar un endpoint
 
 1. Actualizar el contrato `src/main/resources/static/openapi.yml`.
 2. Implementar el cambio en las capas: cuerpo de petición en `model`, endpoint en `controller`, lógica en `service` y consulta en `repository`.
 3. Si hay un error nuevo, crear su excepción y mapearla a un código HTTP en `ManejadorGlobalDeExcepciones`.
-4. Actualizar la colección de Postman (`docs/postman/`) y la guía `docs/pruebas-api.md`, incluida la tabla de códigos de respuesta.
-5. Actualizar la página [Referencia de la API](Referencia-de-la-API) de esta wiki.
-6. Actualizar la lista de funcionalidades del README si corresponde.
+4. Agregar o actualizar las pruebas en `src/test`.
+5. Actualizar la colección de Postman (`docs/postman/`) y la guía `docs/pruebas-api.md`, incluida la tabla de códigos de respuesta.
+6. Actualizar la página [Referencia de la API](Referencia-de-la-API) de esta wiki.
+7. Si la interfaz usa el endpoint, agregar su función en `frontend/src/api/`.
+8. Actualizar la tabla de funcionalidades del README si corresponde.
 
-## Decisiones de arquitectura
+## Errores comunes de Git
 
-Los cambios importantes de diseño se documentan como ADR. Ver [Decisiones de arquitectura](Decisiones-de-arquitectura).
+**`fatal: Need to specify how to reconcile divergent branches`**
 
-## Código
+Tu `main` local y el de GitHub se separaron. Estando en `main` (nunca en una rama con trabajo tuyo sin subir):
 
-Las convenciones de código están en `docs/guia-de-estilo.md`.
+```bash
+git fetch origin
+git checkout main
+git reset --hard origin/main
+```
+
+**Mi rama se quedó atrás de `main`**
+
+```bash
+git checkout main && git pull
+git checkout tu-rama
+git rebase main
+git push --force-with-lease
+```
+
+**Comillas mal cerradas en la terminal (aparece `dquote>`)**
+
+Escribe una comilla `"` y presiona Enter para cerrar el texto, o `Ctrl + C` para cancelar y reescribir el comando.
+
+**Se me pegaron dos comandos en una sola línea**
+
+Sepáralos y corre cada uno con su propio Enter.

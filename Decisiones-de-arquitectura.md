@@ -22,9 +22,9 @@ Las decisiones importantes de diseño se documentan como ADR (Architecture Decis
 
 Estos temas ya aparecen en el proyecto y probablemente necesiten su propio ADR:
 
-- **Autenticación.** El contrato define endpoints con token Bearer (JWT), pero el sistema todavía no tiene login, contraseñas ni emisión de tokens. Hay que decidir cómo se autentica el usuario y cómo se protegen los endpoints.
-- **Dónde guarda el navegador el token.** Una vez que haya login, la SPA tendrá que conservar el token (memoria, `localStorage` o cookie); cada opción tiene implicaciones de seguridad distintas.
+- **Autenticación.** El contrato define endpoints con token Bearer (JWT), pero el sistema todavía no tiene login, contraseñas ni emisión de tokens. Se está decidiendo en el ADR-004 (#56) y se implementará en #57.
+- **Dónde guarda el navegador el token.** Cuando haya login, la interfaz tendrá que conservar el token (memoria, `localStorage` o cookie); cada opción tiene implicaciones de seguridad distintas. Forma parte del ADR-004.
 - **Migraciones de base de datos.** Hoy el esquema se ajusta solo con `ddl-auto: update`. Antes de tener datos reales conviene adoptar una herramienta de migraciones (por ejemplo Flyway o Liquibase).
 - **Origen de los datos de conciertos.** Por ahora los conciertos se cargan a mano con la API. El PRD menciona la posibilidad de integrar una API externa de conciertos (como Ticketmaster o Songkick).
-- **Estrategia de pruebas.** No hay pruebas automatizadas; falta decidir qué se prueba y con qué herramientas.
-- **Despliegue.** Con dos aplicaciones (backend y SPA), hay que decidir si se despliegan por separado o si Spring Boot sirve los archivos estáticos del frontend.
+- **Pruebas del frontend.** El backend ya tiene pruebas con JUnit 5, Mockito y MockMvc (`src/test`), y la integración continua se agrega en #58. La interfaz todavía no tiene herramienta de pruebas (por ejemplo Vitest).
+- **Despliegue.** Con dos aplicaciones (backend e interfaz), hay que decidir si se despliegan por separado o si Spring Boot sirve los archivos compilados del frontend. Si se despliegan por separado, hará falta CORS (#55).

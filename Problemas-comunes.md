@@ -4,13 +4,25 @@ Errores frecuentes al levantar y probar el proyecto, y cómo resolverlos. Para l
 
 ## Al levantar la base de datos
 
+**`Cannot connect to the Docker daemon` o `docker: command not found`**
+Docker no está corriendo. Si usas Colima, ejecuta `colima start` (hay que hacerlo cada vez que reinicias la computadora). Si usas Docker Desktop u OrbStack, abre la aplicación y espera a que diga que está lista.
+
 **`permission denied` al acceder a `/var/run/docker.sock`**
 Tu usuario no tiene permiso para usar Docker. Puedes ejecutar el comando con `sudo` (`sudo docker compose up -d`) o agregar tu usuario al grupo `docker` (`sudo usermod -aG docker $USER`) y volver a iniciar sesión.
 
 **El puerto `5432` ya está en uso**
-Ya hay un PostgreSQL (o un contenedor `postgres`) usando ese puerto, así que `docker compose` no puede arrancar el suyo. No uses Docker Compose: reutiliza tu base y pasa tus credenciales con las variables `DB_URL`, `DB_USER` y `DB_PASSWORD` (README, sección 2.1).
+Ya hay un PostgreSQL (o un contenedor `postgres`) usando ese puerto, así que `docker compose` no puede arrancar el suyo. No uses Docker Compose: reutiliza tu base y pasa tus credenciales con las variables `DB_URL`, `DB_USER` y `DB_PASSWORD` (README, opciones B y C).
 
-**La aplicación no se conecta a la base de datos**
+**`Connection to localhost:5432 refused` al arrancar el backend**
+La base de datos no está encendida. Con el contenedor del proyecto: `docker compose up -d` (y antes `colima start` si usas Colima). Con el contenedor de otra materia: `docker start postgres`. Comprueba con `docker ps` que aparezca y diga `Up`.
+
+**`password authentication failed for user "..."`**
+El usuario o la contraseña que recibe el backend no existen en esa base. El caso más común: levantaste el contenedor del proyecto (`postgres_conciertos`) pero corriste el backend con variables de entorno de otra base. Con el contenedor del proyecto corre solo `./mvnw spring-boot:run`, sin `DB_URL`, `DB_USER` ni `DB_PASSWORD`. Revisa también que no las tengas guardadas en la configuración de IntelliJ.
+
+**`database "finder_conciertos" does not exist`**
+Tu PostgreSQL está encendido pero no tiene la base del proyecto. Créala (README, opciones B y C) y vuelve a arrancar el backend.
+
+**La aplicación no se conecta a la base de datos por otra razón**
 Revisa lo siguiente:
 
 - Si usas Docker Compose, no necesitas variables de entorno: la aplicación usa por defecto `jdbc:postgresql://localhost:5432/finder_conciertos`, usuario `usuario` y contraseña `password`, que coinciden con `compose.yml`.
@@ -30,6 +42,20 @@ Arranca la aplicación en otro puerto, por ejemplo `SERVER_PORT=8081 ./mvnw spri
 
 **`404 Not Found` al abrir `http://localhost:8080/`**
 Es normal: no hay ningún endpoint en la raíz. Prueba `http://localhost:8080/api/v1/conciertos` o Swagger UI en `http://localhost:8080/swagger-ui/index.html`.
+
+## Al levantar la interfaz
+
+**`npm: command not found`**
+No tienes Node.js instalado o la terminal no lo encuentra. Instala Node 20 o más reciente desde [nodejs.org](https://nodejs.org) (o con `brew install node`) y abre una terminal nueva.
+
+**Avisos de npm al instalar (`allow-scripts`, `New major version of npm available`)**
+Son avisos, no errores. Si al final `npm run dev` muestra `VITE ... ready` y la dirección `http://localhost:5173/`, todo está bien.
+
+**La página dice "No se pudo conectar con el servidor"**
+La interfaz está corriendo pero el backend no. Levántalo en otra terminal con `./mvnw spring-boot:run` y recarga la página. Vite reenvía `/api` a `http://localhost:8080`, así que el backend tiene que estar en ese puerto.
+
+**Vite abre en `5174` en lugar de `5173`**
+Ya tenías otra copia de la interfaz corriendo en `5173`. Cierra esa terminal o usa la dirección que muestra Vite.
 
 ## Al probar la API
 

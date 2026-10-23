@@ -1,10 +1,22 @@
 **Finder de Conciertos**
 
 - [Inicio](Home)
-- [Estado del proyecto](Estado-del-proyecto)
-- [Referencia de la API](Referencia-de-la-API)
-- [Modelo de datos](Modelo-de-datos)
-- [Arquitectura](Arquitectura)
-- [Decisiones de arquitectura](Decisiones-de-arquitectura)
+- [Cómo empezar](Como-empezar)
 - [Problemas comunes](Problemas-comunes)
+
+**Proyecto**
+
+- [Estado del proyecto](Estado-del-proyecto)
+- [Investigación: apps similares](Investigacion-Apps-similares)
+
+**Técnico**
+
+- [Arquitectura](Arquitectura)
+- [Modelo de datos](Modelo-de-datos)
+- [Referencia de la API](Referencia-de-la-API)
+- [Decisiones de arquitectura](Decisiones-de-arquitectura)
+
+**Equipo**
+
 - [Flujo de trabajo](Flujo-de-trabajo)
+- [Guía de estilo](Guia-de-estilo)
