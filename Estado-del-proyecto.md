@@ -32,7 +32,6 @@
 Estos puntos salen de leer el código; ninguno bloquea el desarrollo, pero conviene resolverlos.
 
 1. **El contrato OpenAPI y los controllers se mantienen por separado.** El plugin de Maven genera interfaces y modelos a partir de `openapi.yml`, pero los controllers escritos a mano no los implementan (ver Arquitectura). Si se cambia uno, hay que acordarse de cambiar el otro.
-2. **`GET /usuarios/perfil` no valida el formato del correo.** El contrato declara `format: email`, pero el código solo exige que el parámetro exista; un correo mal escrito responde `404`, no `400`.
 
 ## Siguientes pasos sugeridos
 
