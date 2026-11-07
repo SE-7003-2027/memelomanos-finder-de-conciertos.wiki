@@ -77,3 +77,18 @@ Es lo esperado: los IDs `1` y `2` los ocupan los usuarios de prueba. Usa el `id`
 
 **Cambié `openapi.yml` y Swagger UI no lo refleja**
 Swagger UI lee el archivo que Spring sirve desde los recursos compilados. Reinicia la aplicación (o recompila desde el IDE) después de editarlo.
+
+## SoundCloud
+
+**El reproductor dice "Este artista no tiene perfil en SoundCloud"**
+El endpoint `/artistas/{nombre}/soundcloud` respondió `404`. Sin credenciales de la API, solo funciona para artistas con `soundcloudUrl` en algún concierto; con los datos de prueba ninguno la tiene. Agrégala con `PUT /conciertos/{id}` (ver `docs/pruebas-api.md`, sección 3.14). Con credenciales, revisa en el log del backend si aparece `La API de SoundCloud fallo al buscar`.
+
+**Cambié la `soundcloudUrl` y sigue saliendo lo mismo**
+La respuesta se guarda en caché 24 horas por artista. Reinicia el backend.
+
+**En el log aparece `401` o `429` de SoundCloud**
+`401`: el `SOUNDCLOUD_CLIENT_ID` o el `SOUNDCLOUD_CLIENT_SECRET` están mal. `429`: se alcanzó el límite de SoundCloud (50 tokens cada 12 horas por app); suele pasar si se reinicia el backend muchas veces. En los dos casos el backend usa oEmbed mientras tanto, así que la interfaz no se rompe.
+
+**El widget se queda en blanco**
+Algunas redes o bloqueadores de anuncios bloquean `w.soundcloud.com`. Prueba en otra red o desactiva el bloqueador para `localhost`.
+

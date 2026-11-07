@@ -16,6 +16,7 @@ erDiagram
         date fecha
         string ciudad
         string lugar
+        string soundcloudUrl
     }
 ```
 
@@ -30,6 +31,7 @@ Clase: `com.memelomanos.finderconciertos.model.Concierto`
 | `fecha` | `LocalDate` | Fecha del evento |
 | `ciudad` | `String` | Ciudad donde se realiza |
 | `lugar` | `String` | Recinto o lugar del evento |
+| `soundcloudUrl` | `String` | Opcional. Perfil del artista en SoundCloud; se usa para el reproductor cuando no hay credenciales de la API (ADR-005) |
 
 Dos conciertos se consideran iguales cuando tienen el mismo `id` (así funciona, por ejemplo, la comprobación de si un concierto ya es favorito).
 
@@ -54,7 +56,11 @@ No son entidades de base de datos; solo definen y validan lo que llega por HTTP.
 | ----- | --------- | ------------ |
 | `RegistroRequest` | Registrar y actualizar usuario | `nombre` no vacío; `correo` no vacío y con formato de correo |
 | `FavoritoRequest` | Marcar un favorito | `usuarioId` y `conciertoId` obligatorios |
-| `ConciertoRequest` | Crear y actualizar concierto | `artista`, `ciudad` y `lugar` no vacíos; `fecha` obligatoria; rechaza campos extra |
+| `ConciertoRequest` | Crear y actualizar concierto | `artista`, `ciudad` y `lugar` no vacíos; `fecha` obligatoria; `soundcloudUrl` opcional, con formato `https://soundcloud.com/...`; rechaza campos extra |
+
+## Datos que no se guardan en la base
+
+La respuesta de SoundCloud (`ArtistaSoundCloud`: perfil, avatar, reproductor y pistas) no es una entidad: se pide a SoundCloud y se guarda solo en memoria durante 24 horas. Si la URL de SoundCloud de un artista está en varios conciertos, se usa la del primero que la tenga.
 
 ## Cómo se crea el esquema
 
@@ -63,4 +69,4 @@ Hibernate crea y ajusta las tablas al arrancar (`spring.jpa.hibernate.ddl-auto: 
 ## Limitaciones conocidas
 
 - El correo es único en la base de datos (`@Column(unique = true)`) y además se valida en `UsuarioService`, que responde `409` si ya existe.
-- El usuario no tiene contraseña ni otro dato de autenticación.
+- La URL de SoundCloud se guarda por concierto y no por artista, así que se repite si un artista tiene varios conciertos.

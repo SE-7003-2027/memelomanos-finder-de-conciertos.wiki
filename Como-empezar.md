@@ -39,6 +39,16 @@ Si ya tienes un contenedor `postgres` de otra materia o un PostgreSQL instalado,
 
 Está listo cuando aparece `Started FinderDeConciertosApplication`. Pruébalo en http://localhost:8080/api/v1/conciertos o en Swagger UI: http://localhost:8080/swagger-ui/index.html
 
+### SoundCloud (opcional)
+
+El reproductor del artista funciona sin configurar nada: usa oEmbed con la `soundcloudUrl` de los conciertos. Si el equipo tiene credenciales de la API de SoundCloud, pásalas como variables de entorno antes de arrancar:
+
+```bash
+SOUNDCLOUD_CLIENT_ID=tu_client_id SOUNDCLOUD_CLIENT_SECRET=tu_secret ./mvnw spring-boot:run
+```
+
+Todas las variables que acepta el backend están en [`.env.example`](https://github.com/SE-7003-2027/memelomanos-finder-de-conciertos/blob/main/.env.example). Nunca subas tus valores reales al repo.
+
 ## 5. Interfaz
 
 En otra terminal:
