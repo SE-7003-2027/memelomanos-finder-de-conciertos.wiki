@@ -11,6 +11,7 @@ Las decisiones importantes de diseño se documentan como ADR (Architecture Decis
 | [ADR-003](https://github.com/SE-7003-2027/memelomanos-finder-de-conciertos/blob/main/docs/adr/003-eleccion-de-base-de-datos.md) | PostgreSQL como base de datos | Aceptada |
 | [ADR-004](https://github.com/SE-7003-2027/memelomanos-finder-de-conciertos/blob/main/docs/adr/004-estrategia-de-autenticacion.md) | Login con correo y contraseña, tokens JWT guardados en memoria y roles `USER` y `ADMIN` | Propuesta |
 | [ADR-005](https://github.com/SE-7003-2027/memelomanos-finder-de-conciertos/blob/main/docs/adr/005-integracion-con-soundcloud.md) | SoundCloud (en lugar de Spotify) para escuchar al artista: API con Client Credentials si hay credenciales, oEmbed público si no | Propuesta |
+| [ADR-006](https://github.com/SE-7003-2027/memelomanos-finder-de-conciertos/blob/3d8b8f889303f6da02e5349f96371245881ddb5f/docs/adr/006-integracion-con-proveedores.md) | Sincronizar el catálogo de Ticketmaster y definir reglas para integrar proveedores, agrupar eventos repetidos y manejar cancelaciones | Propuesta |
 
 ## Cómo escribir un ADR nuevo
 
@@ -27,6 +28,7 @@ Estos temas ya aparecen en el proyecto y probablemente necesiten su propio ADR:
 - **Credenciales de SoundCloud.** Registrar la app requiere una cuenta con Artist Pro. Mientras nadie del equipo la tenga, el reproductor funciona con oEmbed y la `soundcloudUrl` capturada a mano (ADR-005, #81). Cuando se decida, hay que pasar ADR-005 a `Aceptada`.
 - **Caché y token en memoria.** La caché de SoundCloud y su token viven en memoria; si algún día hay varias instancias del backend, habrá que moverlos a un almacenamiento compartido.
 - **Migraciones de base de datos.** Hoy el esquema se ajusta solo con `ddl-auto: update`. Antes de tener datos reales conviene adoptar una herramienta de migraciones (por ejemplo Flyway o Liquibase).
-- **Origen de los datos de conciertos.** Por ahora los conciertos se cargan a mano con la API. El PRD menciona la posibilidad de integrar una API externa de conciertos (como Ticketmaster o Songkick).
+- **Disponibilidad de los conciertos.** Ticketmaster ya alimenta el catálogo mediante sincronización programada. Queda pendiente implementar las reglas propuestas en el ADR-006 para manejar conciertos cancelados o retirados del proveedor (#103).
 - **Pruebas del frontend.** El backend ya tiene pruebas con JUnit 5, Mockito y MockMvc (`src/test`), y la integración continua las corre en cada PR (#74). La interfaz todavía no tiene herramienta de pruebas (por ejemplo Vitest).
 - **Despliegue.** Con dos aplicaciones (backend e interfaz), hay que decidir si se despliegan por separado o si Spring Boot sirve los archivos compilados del frontend. Si se despliegan por separado, el CORS de `WebConfig` (#66) tendrá que permitir el dominio real de la interfaz.
+
