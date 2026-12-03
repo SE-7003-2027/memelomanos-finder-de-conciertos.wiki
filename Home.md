@@ -18,11 +18,11 @@ Aplicación web para buscar, descubrir y dar seguimiento a conciertos y eventos 
 | [Cómo empezar](Como-empezar) | Levantar la base de datos, el backend y la interfaz en tu máquina |
 | [Estado del proyecto](Estado-del-proyecto) | Qué funciona hoy, qué falta y problemas conocidos |
 | [Referencia de la API](Referencia-de-la-API) | Todos los endpoints con sus cuerpos y códigos de respuesta |
-| [Modelo de datos](Modelo-de-datos) | Entidades (Usuario, Concierto) y sus relaciones |
+| [Modelo de datos](Modelo-de-datos) | Entidades (Usuario, Concierto, OpcionCompra) y sus relaciones |
 | [Arquitectura](Arquitectura) | Enlace a `docs/arquitectura.md`: capas, flujo de una petición, errores y frontend |
-| [Decisiones de arquitectura](Decisiones-de-arquitectura) | Índice de ADRs y decisiones tomadas |
+| [Decisiones de arquitectura](Decisiones-de-arquitectura) | Índice de ADRs (001 a 006, y los que están en revisión) y decisiones pendientes |
 | [Guía de estilo](Guia-de-estilo) | Enlace a `docs/guia-de-estilo.md`: convenciones en Java y Vue |
-| [Flujo de trabajo](Flujo-de-trabajo) | Paso a paso con Git, checklist de endpoints y errores comunes |
+| [Flujo de trabajo](Flujo-de-trabajo) | Paso a paso con Git, aprobaciones, rebase y errores comunes |
 | [Investigación - Apps similares](Investigacion-Apps-similares) | Análisis de Songkick, Bandsintown, JamBase y otras |
 | [Problemas comunes](Problemas-comunes) | Errores frecuentes al levantar el proyecto y resoluciones |
 
@@ -36,6 +36,10 @@ Aplicación web para buscar, descubrir y dar seguimiento a conciertos y eventos 
 | **Base de datos** | PostgreSQL 16 (Docker Compose) |
 | **Contrato API** | OpenAPI 3.0.3 (`src/main/resources/static/openapi.yml`) y Swagger UI |
 | **Interfaz** | SPA con Vue 3 + Vite en `frontend/` (ADR-002) |
+| **Catálogo de conciertos** | Ticketmaster Discovery API, sincronizada cada 6 horas; Superboletos y Viagogo como enlaces de búsqueda (ADR-006) |
+| **Música del artista** | SoundCloud: API con credenciales u oEmbed (ADR-005) |
+| **Autenticación** | Correo y contraseña con token JWT (ADR-004) |
+| **CI** | GitHub Actions: pruebas del backend con cobertura de JaCoCo y build del frontend |
 | **URL de la interfaz** | `http://localhost:5173` (con `npm run dev`) |
 | **URL Base API** | `http://localhost:8080/api/v1` |
 

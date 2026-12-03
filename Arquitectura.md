@@ -13,4 +13,6 @@ Ahí encuentras:
 - El prefijo `/api/v1` y la relación entre el contrato OpenAPI y el código.
 - La estructura del frontend y cómo habla con la API.
 
+Para las integraciones externas, ver también los ADRs en [Decisiones de arquitectura](Decisiones-de-arquitectura): SoundCloud (ADR-005), la base común de proveedores de conciertos (ADR-006) y la sincronización del catálogo (ADR-007, en revisión en #121).
+
 Páginas relacionadas en esta wiki: [Modelo de datos](Modelo-de-datos), [Referencia de la API](Referencia-de-la-API) y [Decisiones de arquitectura](Decisiones-de-arquitectura).

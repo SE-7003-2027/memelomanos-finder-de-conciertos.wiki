@@ -39,9 +39,35 @@ Si ya tienes un contenedor `postgres` de otra materia o un PostgreSQL instalado,
 
 Está listo cuando aparece `Started FinderDeConciertosApplication`. Pruébalo en http://localhost:8080/api/v1/conciertos o en Swagger UI: http://localhost:8080/swagger-ui/index.html
 
+Por defecto arranca con el perfil `dev`, que carga conciertos y usuarios de prueba si la base está vacía y habilita `POST /admin/sincronizar`. Para usar otro perfil, define `SPRING_PROFILES_ACTIVE`.
+
+### Ticketmaster (opcional)
+
+Sin configurar nada, el catálogo solo tiene los datos de prueba. Para importar conciertos reales, consigue la clave de la Discovery API (el equipo la comparte por un canal privado; nunca la subas al repo) y cárgala antes de arrancar.
+
+En **zsh** (la terminal por defecto de macOS):
+
+```zsh
+read -rs "TICKETMASTER_API_KEY?Clave de Ticketmaster: "
+echo
+export TICKETMASTER_API_KEY
+./mvnw spring-boot:run
+```
+
+En **Bash** (Linux, Git Bash en Windows):
+
+```bash
+read -rsp 'Clave de Ticketmaster: ' TICKETMASTER_API_KEY
+printf '\n'
+export TICKETMASTER_API_KEY
+./mvnw spring-boot:run
+```
+
+La sincronización corre sola cada 6 horas. Para no esperar, inicia sesión en la interfaz o con `POST /usuarios/login` y llama a `POST /api/v1/admin/sincronizar` con `Authorization: Bearer <token>` (solo existe en el perfil `dev`). Si falta la clave o pones `TICKETMASTER_HABILITADO=false`, el proveedor se desactiva sin errores.
+
 ### SoundCloud (opcional)
 
-El reproductor del artista funciona sin configurar nada: usa oEmbed con la `soundcloudUrl` de los conciertos. Si el equipo tiene credenciales de la API de SoundCloud, pásalas como variables de entorno antes de arrancar:
+El reproductor del artista funciona sin configurar nada: usa oEmbed con la `soundcloudUrl` de los conciertos. Los conciertos de Ticketmaster no traen esa URL, así que sin credenciales casi ninguno tendrá reproductor. Si el equipo tiene credenciales de la API de SoundCloud, pásalas como variables de entorno antes de arrancar:
 
 ```bash
 SOUNDCLOUD_CLIENT_ID=tu_client_id SOUNDCLOUD_CLIENT_SECRET=tu_secret ./mvnw spring-boot:run
@@ -60,6 +86,14 @@ npm run dev
 ```
 
 Abre http://localhost:5173.
+
+## 6. Correr las pruebas
+
+```bash
+./mvnw test
+```
+
+Corre las pruebas del backend y genera el reporte de cobertura de JaCoCo en `target/site/jacoco/index.html`. Si la cobertura de líneas baja de 78 %, el comando falla (igual que en el CI). Las pruebas del frontend con Vitest (`npm test` en `frontend/`) llegan con #130.
 
 ## ¿Algo falló?
 

@@ -75,13 +75,43 @@ Probablemente tu base tiene usuarios repetidos con ese correo, creados por una v
 **El usuario que registré no tiene el `id` 1**
 Es lo esperado: los IDs `1` y `2` los ocupan los usuarios de prueba. Usa el `id` que devuelve el registro. Evita actualizar o eliminar al usuario `1` sin querer.
 
+**Un concierto que creé no aparece en la lista**
+`GET /conciertos` solo muestra conciertos de hoy en adelante y con `disponible = true` (#122). Si le pusiste una fecha pasada, no aparece en la búsqueda, aunque sí lo puedes abrir con `GET /conciertos/{id}`. Usa una fecha futura o manda `fechaDesde` en la búsqueda.
+
+**`./mvnw test` pasa las pruebas pero termina en `BUILD FAILURE` por cobertura**
+JaCoCo exige al menos 78 % de cobertura de líneas (y 80 % en `AgregadorConciertosService`). Busca en la salida `Coverage checks have not been met`, abre `target/site/jacoco/index.html` para ver qué clases bajaron y agrega pruebas para el código nuevo.
+
 **Cambié `openapi.yml` y Swagger UI no lo refleja**
 Swagger UI lee el archivo que Spring sirve desde los recursos compilados. Reinicia la aplicación (o recompila desde el IDE) después de editarlo.
+
+## Ticketmaster y sincronización
+
+**No aparecen conciertos de Ticketmaster, solo los de prueba**
+Revisa, en orden:
+
+- Que `TICKETMASTER_API_KEY` esté cargada en la **misma** terminal donde corres `./mvnw spring-boot:run` (`echo ${#TICKETMASTER_API_KEY}` debe mostrar un número mayor que 0) y que `TICKETMASTER_HABILITADO` no sea `false`.
+- Que ya haya corrido una sincronización. La programada corre cada 6 horas; para no esperar, llama a `POST /api/v1/admin/sincronizar` con tu token (solo en el perfil `dev`).
+- El log del backend: si aparece `Ticketmaster rechazó la consulta con HTTP 401`, la clave está mal; con `HTTP 429`, se alcanzó el límite de la API y hay que esperar.
+
+**`read: -p: no coprocess` al cargar la clave en macOS**
+El comando `read -rsp` del README es de Bash, y la terminal de macOS usa zsh. En zsh usa `read -rs "TICKETMASTER_API_KEY?Clave de Ticketmaster: "` y luego `export TICKETMASTER_API_KEY` (ver [Cómo empezar](Como-empezar)).
+
+**`POST /admin/sincronizar` responde `404`**
+El endpoint solo existe en el perfil `dev`. Revisa que no tengas `SPRING_PROFILES_ACTIVE` con otro valor.
+
+**`POST /admin/sincronizar` responde `401`**
+Falta el token. Inicia sesión con `POST /usuarios/login` y manda `Authorization: Bearer <token>`.
+
+**En el log aparece `El proveedor '...' excedió el tiempo límite`**
+Ese proveedor tardó más que `AGREGADOR_TIMEOUT` (10 s por defecto) y se omitió en esa sincronización; los demás sí se guardan. Si pasa siempre, sube el valor, por ejemplo `AGREGADOR_TIMEOUT=30s`.
+
+**Un concierto desapareció de la búsqueda después de sincronizar**
+El proveedor lo canceló o ya no venía en una descarga completa, así que se marcó como no disponible. No se borra: si era favorito de alguien, sigue en su perfil.
 
 ## SoundCloud
 
 **El reproductor dice "Este artista no tiene perfil en SoundCloud"**
-El endpoint `/artistas/{nombre}/soundcloud` respondió `404`. Sin credenciales de la API, solo funciona para artistas con `soundcloudUrl` en algún concierto; con los datos de prueba ninguno la tiene. Agrégala con `PUT /conciertos/{id}` (ver `docs/pruebas-api.md`, sección 3.14). Con credenciales, revisa en el log del backend si aparece `La API de SoundCloud fallo al buscar`.
+El endpoint `/artistas/{nombre}/soundcloud` respondió `404`. Sin credenciales de la API, solo funciona para artistas con `soundcloudUrl` en algún concierto; ni los datos de prueba ni los conciertos de Ticketmaster la traen. Agrégala con `PUT /conciertos/{id}` (ver `docs/pruebas-api.md`, sección 3.14). Con credenciales, revisa en el log del backend si aparece `La API de SoundCloud fallo al buscar`.
 
 **Cambié la `soundcloudUrl` y sigue saliendo lo mismo**
 La respuesta se guarda en caché 24 horas por artista. Reinicia el backend.
